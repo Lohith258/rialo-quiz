@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -63,11 +63,19 @@ export default function Home() {
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
   const [feedback, setFeedback] = useState<{ message: string; isCorrect: boolean } | null>(null);
   const [showResults, setShowResults] = useState(false);
+  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   const progress = (current / quiz.length) * 100;
 
   useEffect(() => {
     document.title = "Rialo Knowledge Quiz 🚀";
+    
+    // Cleanup on unmount
+    return () => {
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+      }
+    };
   }, []);
 
   const checkAnswer = (selectedIndex: number) => {
@@ -91,7 +99,7 @@ export default function Home() {
       });
     }
 
-    setTimeout(() => {
+    timeoutRef.current = setTimeout(() => {
       if (current + 1 < quiz.length) {
         setCurrent(current + 1);
         setAnswered(false);
@@ -100,10 +108,17 @@ export default function Home() {
       } else {
         setShowResults(true);
       }
+      timeoutRef.current = null;
     }, 2500);
   };
 
   const resetQuiz = () => {
+    // Clear any pending timeout to prevent race conditions
+    if (timeoutRef.current) {
+      clearTimeout(timeoutRef.current);
+      timeoutRef.current = null;
+    }
+    
     setCurrent(0);
     setScore(0);
     setAnswered(false);
