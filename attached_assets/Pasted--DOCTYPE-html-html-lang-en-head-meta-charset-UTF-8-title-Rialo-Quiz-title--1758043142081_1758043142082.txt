@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Rialo Quiz 🚀</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #0f0f0f; color: #fff; text-align: center; }
+    .quiz-box { max-width: 500px; margin: 50px auto; padding: 20px; background: #222; border-radius: 10px; }
+    button { margin: 10px; padding: 10px 20px; border: none; border-radius: 6px; background: #00b894; color: #fff; cursor: pointer; }
+    button:hover { background: #019875; }
+  </style>
+</head>
+<body>
+  <div class="quiz-box">
+    <h2>How Well Do You Know Rialo?</h2>
+    <p id="question"></p>
+    <div id="answers"></div>
+    <p id="result"></p>
+  </div>
+
+  <script>
+    // Rialo Quiz Data
+    const quiz = [
+      { q: "Who is building Rialo?", 
+        a: ["Subzero Labs", "Google", "Binance"], correct: 0 },
+      
+      { q: "How much funding did Rialo raise in their seed round?", 
+        a: ["$5 million", "$20 million", "$100 million"], correct: 1 },
+      
+      { q: "What does Rialo focus on?", 
+        a: ["Real-world data integration", "Gaming NFTs only", "Meme coins"], correct: 0 },
+      
+      { q: "Is Rialo a Layer 1 blockchain?", 
+        a: ["Yes", "No"], correct: 1 },
+      
+      { q: "Which execution environments does Rialo support?", 
+        a: ["Solana VM + RISC-V", "EVM only", "Cosmos SDK only"], correct: 0 },
+      
+      { q: "What’s a key feature of Rialo smart contracts?", 
+        a: ["Event-driven logic & real-time reactivity", "Only static transactions", "Just staking rewards"], correct: 0 },
+      
+      { q: "Which companies invested in Rialo?", 
+        a: ["Pantera, Coinbase Ventures, Variant", "Tesla, Apple, Samsung", "No investors yet"], correct: 0 }
+    ];
+
+    let current = 0;
+    let score = 0;
+
+    function loadQuestion() {
+      if (current < quiz.length) {
+        const q = quiz[current];
+        document.getElementById("question").innerText = q.q;
+        const answers = document.getElementById("answers");
+        answers.innerHTML = "";
+        q.a.forEach((ans, i) => {
+          const btn = document.createElement("button");
+          btn.innerText = ans;
+          btn.onclick = () => checkAnswer(i);
+          answers.appendChild(btn);
+        });
+      } else {
+        document.querySelector(".quiz-box").innerHTML = 
+          `<h2>🎉 Quiz finished!</h2>
+           <p>Your Score: ${score}/${quiz.length}</p>`;
+      }
+    }
+
+    function checkAnswer(i) {
+      const result = document.getElementById("result");
+      if (i === quiz[current].correct) {
+        result.innerText = "✅ Correct!";
+        score++;
+      } else {
+        result.innerText = "❌ Wrong!";
+      }
+      current++;
+      setTimeout(() => { result.innerText = ""; loadQuestion(); }, 1000);
+    }
+
+    loadQuestion();
+  </script>
+</body>
+</html>
